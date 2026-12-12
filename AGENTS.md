@@ -4,6 +4,17 @@
 - The default branch in this repo is `dev`.
 - Local `main` ref may not exist; use `dev` or `origin/dev` for diffs.
 
+## Relationships
+
+## Relationships
+
+```repo-map
+repo: lmctl-ai/lmplayer
+fork_of: anomalyco/opencode
+depends_on: url:models.dev/api.json # Release builds fetch the model catalog
+publishes_to: url:github.com/lmctl-ai/lmplayer/releases # Downloadable CLI binaries
+```
+
 ## Branch Names
 
 Use a short branch name of at most three words, separated by hyphens. Do not use slashes or type prefixes such as `feat/` or `fix/`.
