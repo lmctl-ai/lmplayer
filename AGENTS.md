@@ -6,8 +6,6 @@
 
 ## Relationships
 
-## Relationships
-
 ```repo-map
 repo: lmctl-ai/lmplayer
 fork_of: anomalyco/opencode
