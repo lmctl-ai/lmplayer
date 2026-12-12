@@ -9,8 +9,6 @@
 ```repo-map
 repo: lmctl-ai/lmplayer
 fork_of: anomalyco/opencode
-depends_on: url:models.dev/api.json # Release builds fetch the model catalog
-publishes_to: url:github.com/lmctl-ai/lmplayer/releases # Downloadable CLI binaries
 ```
 
 ## Branch Names
