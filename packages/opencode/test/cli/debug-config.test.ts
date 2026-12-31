@@ -69,7 +69,7 @@ describe("debug config redaction", () => {
         },
         mcp: {
           remote: { oauth: { clientSecret: "***", clientId: "public" }, headers: { "x-custom": "***" } },
-          local: { environment: { SERVICE_TOKEN: "***", PATH: "/usr/bin" } },
+          local: { environment: { SERVICE_TOKEN: "***", PATH: "***" } },
         },
         url: "***",
         normal: config.normal,

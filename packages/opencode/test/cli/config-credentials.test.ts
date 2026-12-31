@@ -7,8 +7,17 @@ const key = "fixture-api-key-value"
 const header = "fixture-custom-header-value"
 const nested = "fixture-nested-token-value"
 const multiHeader = "fixture-array-header-value"
+const mcpSecrets = ["fixture-openai-key", "fixture-gh-pat", "fixture-inline-key", "fixture-next-token", "fixture-secret", "fixture-password"]
+const command = [
+  "fixture-server", "--api-key=" + mcpSecrets[2], "--token", mcpSecrets[3], "--secret=" + mcpSecrets[4],
+  "--password", mcpSecrets[5], "--transport", "stdio",
+]
+const maskedCommand = ["fixture-server", "--api-key=***", "--token", "***", "--secret=***", "--password", "***", "--transport", "stdio"]
 const original = JSON.stringify({
   $schema: "https://opencode.ai/config.json",
+  mcp: {
+    fixture: { type: "local", enabled: false, command, environment: { OPENAI_KEY: mcpSecrets[0], GH_PAT: mcpSecrets[1] } },
+  },
   provider: {
     anthropic: {
       options: { apiKey: key, timeout: 1200, headers: { "X-Custom": header, "X-Multi": [multiHeader] }, nested: { token: nested } },
@@ -59,6 +68,27 @@ describe("configuration redaction on the CLI", () => {
       }),
     )
   }
+
+  cliIt.concurrent("config list and get mask MCP environment values and command arguments", ({ home, opencode }) =>
+    Effect.gen(function* () {
+      const f = fixture(home, opencode)
+      yield* f.prepare()
+      const file = path.join(home, "mcp-report.json")
+      const screen = yield* f.run(["config", "list"])
+      const written = yield* f.run(["config", "get", "mcp", "-o", file])
+      opencode.expectExit(screen, 0)
+      opencode.expectExit(written, 0)
+      const saved = yield* Effect.promise(() => Bun.file(file).text())
+      for (const secret of mcpSecrets) {
+        expect(screen.stdout + screen.stderr + written.stdout + written.stderr + saved).not.toContain(secret)
+      }
+      for (const entry of [JSON.parse(screen.stdout).mcp.fixture, JSON.parse(saved).fixture]) {
+        expect(entry.environment).toEqual({ OPENAI_KEY: "***", GH_PAT: "***" })
+        expect(entry.command).toEqual(maskedCommand)
+      }
+      yield* f.checkSource()
+    }),
+  )
 
   cliIt.concurrent("config get hides a single key and preserves the context of custom headers", ({ home, opencode }) =>
     Effect.gen(function* () {
