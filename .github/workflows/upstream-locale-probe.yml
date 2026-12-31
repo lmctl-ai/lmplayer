@@ -1,0 +1,29 @@
+name: Upstream macOS locale probe
+on:
+  push:
+    branches: [ci-upstream-probe]
+permissions:
+  contents: read
+
+jobs:
+  upstream:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - name: Reproduce the locale test on the upstream merge parent
+        env:
+          UPSTREAM: 810c0eba1a7348036f8bdf61e6632d0c36c6876c
+        run: |
+          cd "$RUNNER_TEMP"
+          for source in desktop-native.ts desktop-native.test.ts; do
+            curl --fail --silent --show-error --location               "https://raw.githubusercontent.com/anomalyco/opencode/$UPSTREAM/packages/app/src/i18n/$source" -o "$source"
+          done
+          bun -e 'for (const tag of ["pa-PK", "pa-IN", "pa-Arab-PK"]) console.log(tag, new Intl.Locale(tag).maximize().toString())'
+          bun test ./desktop-native.test.ts
