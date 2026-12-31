@@ -37,9 +37,23 @@ jobs:
         run: |
           git config --global user.email 'ci@example.invalid'
           git config --global user.name 'CI'
+      - name: Install ripgrep for the Windows unit tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $release = 'ripgrep-15.1.0-x86_64-pc-windows-msvc'
+          $archive = Join-Path $env:RUNNER_TEMP "$release.zip"
+          $sha256 = '124510b94b6baa3380d051fdf4650eaa80a302c876d611e9dba0b2e18d87493a'
+          Invoke-WebRequest "https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/$release.zip" -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $sha256) {
+            throw 'ripgrep archive checksum mismatch'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP $release | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Run workspace unit tests
-        run: GITHUB_ACTIONS=false bun turbo test
+        run: GITHUB_ACTIONS=false bun turbo test --continue=always --concurrency="$TASK_CONCURRENCY"
         env:
+          TASK_CONCURRENCY: ${{ runner.os == 'Windows' && '2' || '4' }}
           OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: ${{ runner.os == 'Windows' && 'true' || 'false' }}
       - name: Check generated client
         if: runner.os == 'Linux'
