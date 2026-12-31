@@ -3,7 +3,6 @@ name: lmctl CI
 
 on:
   push:
-    branches: [main, standard-ci]
   pull_request:
   workflow_dispatch:
 
