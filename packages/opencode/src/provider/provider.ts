@@ -1698,9 +1698,11 @@ const layer = Layer.effect(
             variants: {},
           }
           const variants =
-            existingModel?.api.npm === parsedModel.api.npm
-              ? (existingModel.variants ?? ProviderTransform.variants(parsedModel))
-              : ProviderTransform.variants(parsedModel)
+            model.reasoning_options !== undefined
+              ? (ProviderTransform.reasoningVariants(model, parsedModel) ?? ProviderTransform.variants(parsedModel))
+              : existingModel?.api.npm === parsedModel.api.npm
+                ? (existingModel.variants ?? ProviderTransform.variants(parsedModel))
+                : ProviderTransform.variants(parsedModel)
           const merged = mergeDeep(variants, model.variants ?? {})
           parsedModel.variants = mapValues(
             pickBy(merged, (v) => !v.disabled),

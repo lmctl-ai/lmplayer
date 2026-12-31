@@ -3,6 +3,7 @@ import { EOL } from "os"
 import path from "path"
 import { Cause, Effect } from "effect"
 import { cmd } from "./cmd"
+import { redactConfig } from "./debug/redact"
 import { effectCmd, fail } from "../effect-cmd"
 import { FormatConfigError } from "../error"
 import { UI } from "../ui"
@@ -28,6 +29,14 @@ export const ConfigCommand = cmd({
 // contain dots (some MCP server names) are a known limitation; use `--json` with
 // `config set` to write a whole subtree as a workaround.
 const splitKey = (key: string) => key.split(".")
+
+function configValue(value: unknown, segments: string[]): unknown {
+  for (const segment of segments) {
+    if (value === null || typeof value !== "object" || !Object.hasOwn(value, segment)) return undefined
+    value = (value as Record<string, unknown>)[segment]
+  }
+  return value
+}
 
 // Map a recognised config schema error (ConfigInvalidError/ConfigJsonError,
 // raised as a defect by jsonc parsing + schema validation) to the readable
@@ -118,8 +127,11 @@ export const ConfigGetCommand = effectCmd({
       }),
     )
 
+    // Keep the complete structure while redacting so a dotted lookup inside
+    // an options.headers object inherits the header redaction.
+    const redacted = redactConfig(config)
     if (!args.key) {
-      const jsonOut = JSON.stringify(config, null, 2)
+      const jsonOut = JSON.stringify(redacted, null, 2)
       if (output) {
         const resolved = path.resolve(output)
         yield* Effect.promise(async () => {
@@ -134,13 +146,9 @@ export const ConfigGetCommand = effectCmd({
       return
     }
 
-    let value: unknown = config
-    for (const segment of splitKey(args.key)) {
-      if (value === null || typeof value !== "object" || !(segment in value)) {
-        return yield* fail(`key not found: ${args.key}`)
-      }
-      value = (value as Record<string, unknown>)[segment]
-    }
+    const value = configValue(redacted, splitKey(args.key))
+    if (value === undefined) return yield* fail(`key not found: ${args.key}`)
+    if (value === "***") process.stderr.write(`This value is set. *** marks a hidden value.${EOL}`)
 
     const out =
       isJson || (value !== null && typeof value === "object") ? JSON.stringify(value, null, 2) : String(value)
@@ -199,7 +207,7 @@ export const ConfigListCommand = effectCmd({
       }),
     )
 
-    const jsonOut = JSON.stringify(config, null, 2)
+    const jsonOut = JSON.stringify(redactConfig(config), null, 2)
     if (output) {
       const resolved = path.resolve(output)
       yield* Effect.promise(async () => {
@@ -269,7 +277,8 @@ export const ConfigSetCommand = effectCmd({
       yield* mapConfigError(Config.Service.use((cfg) => cfg.updateGlobal(partial as never)))
     }
 
-    const textResult = `set ${args.key} = ${JSON.stringify(coerced)}${EOL}`
+    const displayValue = configValue(redactConfig(partial), segments)
+    const textResult = `set ${args.key} = ${JSON.stringify(displayValue)}${EOL}`
 
     if (output) {
       const resolved = path.resolve(output)
@@ -283,7 +292,7 @@ export const ConfigSetCommand = effectCmd({
               {
                 ok: true,
                 key: args.key,
-                value: coerced,
+                value: displayValue,
                 scope: isProject ? "project" : "global",
               },
               null,

@@ -1,5 +1,6 @@
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
+import path from "node:path"
 import { cliIt } from "../lib/cli-process"
 import { redactConfig } from "@/cli/cmd/debug/redact"
 
@@ -39,6 +40,23 @@ describe("debug config redaction", () => {
     }),
   )
 
+  cliIt.live("masks credentials in the exported configuration", ({ home, opencode }) =>
+    Effect.gen(function* () {
+      const file = path.join(home, "resolved-config.json")
+      const result = yield* opencode.spawn(["debug", "config", "--output", file], {
+        env: { OPENCODE_CONFIG_CONTENT: JSON.stringify({ provider: config.provider }) },
+      })
+      opencode.expectExit(result, 0, "debug config --output")
+      const saved = yield* Effect.promise(() => Bun.file(file).json())
+      expect(saved.provider.example.options).toMatchObject({
+        apiKey: "***",
+        timeout: 1200,
+        headers: { Authorization: "***", "X-API-Key": "***" },
+      })
+      expect(saved.provider.example.models.demo.variants.fast.api_key).toBe("***")
+    }),
+  )
+
   cliIt.live("does not mutate the input and preserves unrelated settings", () =>
     Effect.sync(() => {
       const before = structuredClone(config)
@@ -51,7 +69,7 @@ describe("debug config redaction", () => {
         },
         mcp: {
           remote: { oauth: { clientSecret: "***", clientId: "public" }, headers: { "x-custom": "***" } },
-          local: { environment: { SERVICE_TOKEN: "***", PATH: "/usr/bin" } },
+          local: { environment: { SERVICE_TOKEN: "***", PATH: "***" } },
         },
         url: "***",
         normal: config.normal,

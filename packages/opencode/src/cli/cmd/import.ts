@@ -54,7 +54,7 @@ export const ImportCommand = effectCmd({
   builder: (yargs) =>
     yargs
       .positional("file", {
-        describe: "path to JSON file or share URL",
+        describe: "path to a JSON file",
         type: "string",
         demandOption: true,
       })

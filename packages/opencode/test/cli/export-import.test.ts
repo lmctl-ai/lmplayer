@@ -74,10 +74,10 @@ describe("session export and import (CLI)", () => {
         opencode.expectExit(importRes, 1)
         expect(importRes.stderr).toContain("File not found: non_existent_file.json")
 
-        // Import invalid URL format
+        // Share URL imports are unavailable even when the URL is well-formed.
         const importUrlRes = yield* opencode.spawn(["session", "import", "https://example.com/invalid"])
         opencode.expectExit(importUrlRes, 1)
-        expect(importUrlRes.stderr).toContain("Invalid URL format")
+        expect(importUrlRes.stderr).toContain("Importing from share URLs is no longer supported")
       }),
     60_000,
   )
