@@ -6,19 +6,21 @@ exports[`opencode CLI help-text snapshots every documented command emits stable 
 start ACP (Agent Client Protocol) server
 
 Options:
-  -h, --help         show help                                                             [boolean]
-  -v, --version      show version number                                                   [boolean]
-      --print-logs   print logs to stderr                                                  [boolean]
-      --log-level    log level                  [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
-      --pure         run without external plugins                                          [boolean]
-      --port         port to listen on                                         [number] [default: 0]
-      --hostname     hostname to listen on                           [string] [default: "127.0.0.1"]
-      --mdns         enable mDNS service discovery (defaults hostname to 0.0.0.0)
+  -h, --help                     show help                                                 [boolean]
+  -v, --version                  show version number                                       [boolean]
+      --print-logs               print logs to stderr                                      [boolean]
+      --log-level                log level      [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
+      --pure                     run without external plugins                              [boolean]
+      --port                     port to listen on                             [number] [default: 0]
+      --hostname                 hostname to listen on               [string] [default: "127.0.0.1"]
+      --mdns                     enable mDNS service discovery (defaults hostname to 0.0.0.0)
                                                                           [boolean] [default: false]
-      --mdns-domain  custom domain name for mDNS service (default: opencode.local)
+      --mdns-domain              custom domain name for mDNS service (default: opencode.local)
                                                                 [string] [default: "opencode.local"]
-      --cors         additional domains to allow for CORS                      [array] [default: []]
-      --cwd          working directory [string] [default: "<HOME>"]"
+      --cors                     additional domains to allow for CORS          [array] [default: []]
+  -d, --cwd, --dir, --directory  working directory [string] [default: "<HOME>"]
+  -o, --output                   write ACP server details to file path                      [string]
+      --json                     format output file as JSON               [boolean] [default: false]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode mcp --help 1`] = `
@@ -88,21 +90,26 @@ Positionals:
   url  http://localhost:4096                                                     [string] [required]
 
 Options:
-  -h, --help          show help                                                            [boolean]
-  -v, --version       show version number                                                  [boolean]
-      --print-logs    print logs to stderr                                                 [boolean]
-      --log-level     log level                 [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
-      --pure          run without external plugins                                         [boolean]
-      --dir           directory to run in                                                   [string]
-  -c, --continue      continue the last session                                            [boolean]
-  -s, --session       session id to continue                                                [string]
-      --fork          fork the session when continuing (use with --continue or --session)  [boolean]
-  -p, --password      basic auth password (defaults to OPENCODE_SERVER_PASSWORD)            [string]
-  -u, --username      basic auth username (defaults to OPENCODE_SERVER_USERNAME or 'opencode')
+  -h, --help              show help                                                        [boolean]
+  -v, --version           show version number                                              [boolean]
+      --print-logs        print logs to stderr                                             [boolean]
+      --log-level         log level             [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
+      --pure              run without external plugins                                     [boolean]
+  -d, --dir, --directory  directory to run in                                               [string]
+  -c, --continue          continue the last session                                        [boolean]
+  -s, --session           session id to continue                                            [string]
+      --fork              fork the session when continuing (use with --continue or --session)
+                                                                                           [boolean]
+  -p, --password          basic auth password (defaults to OPENCODE_SERVER_PASSWORD)        [string]
+  -u, --username          basic auth username (defaults to OPENCODE_SERVER_USERNAME or 'opencode')
                                                                                             [string]
-      --mini          start the minimal interactive interface             [boolean] [default: false]
-      --no-replay     disable mini session history replay on resume and after resize       [boolean]
-      --replay-limit  cap visible mini replay to the newest N messages                      [number]"
+      --mini              start the minimal interactive interface         [boolean] [default: false]
+      --no-replay         disable mini session history replay on resume and after resize   [boolean]
+      --replay-limit      cap visible mini replay to the newest N messages                  [number]
+      --check             validate server connectivity and session without starting interactive
+                          interface                                                        [boolean]
+  -o, --output            write check result to a file                                      [string]
+      --json              output check result as JSON                                      [boolean]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode run --help 1`] = `
@@ -124,11 +131,12 @@ Options:
   -s, --session            session id to continue                                           [string]
       --fork               fork the session before continuing (requires --continue or --session)
                                                                                            [boolean]
-      --share              share the session                                               [boolean]
   -m, --model              model to use in the format of provider/model                     [string]
       --agent              agent to use                                                     [string]
       --format             format: default (formatted) or json (raw JSON events)
                                           [string] [choices: "default", "json"] [default: "default"]
+      --json               output raw JSON events (equivalent to --format json)            [boolean]
+  -o, --output             write assistant output to file path                              [string]
   -f, --file               file(s) to attach to message                                      [array]
       --title              title for the session (uses truncated prompt if no value provided)
                                                                                             [string]
@@ -233,7 +241,9 @@ Options:
       --pure        run without external plugins                                           [boolean]
   -m, --method      installation method to use
                           [string] [choices: "curl", "npm", "pnpm", "bun", "brew", "choco", "scoop"]
-      --major       upgrade to OpenCode 2 and remove OpenCode 1                            [boolean]"
+  -c, --check       check for available upgrade without installing                         [boolean]
+  -o, --output      write upgrade info or result to file path                               [string]
+      --json        output as JSON                                                         [boolean]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode uninstall --help 1`] = `
@@ -250,7 +260,9 @@ Options:
   -c, --keep-config  keep configuration files                             [boolean] [default: false]
   -d, --keep-data    keep session data and snapshots                      [boolean] [default: false]
       --dry-run      show what would be removed without removing          [boolean] [default: false]
-  -f, --force        skip confirmation prompts                            [boolean] [default: false]"
+  -f, --force        skip confirmation prompts                            [boolean] [default: false]
+  -o, --output       write removal manifest or result to file path                          [string]
+      --json         output as JSON                                                        [boolean]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode serve --help 1`] = `
@@ -270,7 +282,9 @@ Options:
                                                                           [boolean] [default: false]
       --mdns-domain  custom domain name for mDNS service (default: opencode.local)
                                                                 [string] [default: "opencode.local"]
-      --cors         additional domains to allow for CORS                      [array] [default: []]"
+      --cors         additional domains to allow for CORS                      [array] [default: []]
+  -o, --output       write server details to file path                                      [string]
+      --json         output server details as JSON                        [boolean] [default: false]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode web --help 1`] = `
@@ -290,7 +304,10 @@ Options:
                                                                           [boolean] [default: false]
       --mdns-domain  custom domain name for mDNS service (default: opencode.local)
                                                                 [string] [default: "opencode.local"]
-      --cors         additional domains to allow for CORS                      [array] [default: []]"
+      --cors         additional domains to allow for CORS                      [array] [default: []]
+      --open         open web interface in default browser                 [boolean] [default: true]
+  -o, --output       write web server details to file path                                  [string]
+      --json         output server details as JSON                        [boolean] [default: false]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode models --help 1`] = `
@@ -319,7 +336,7 @@ Options:
   -r, --reasoning                  filter models supporting reasoning effort / thinking    [boolean]
       --toolcall, --tools          filter models supporting tool calling                   [boolean]
       --attachment, --attachments  filter models supporting image and file attachments     [boolean]
-      --min-context                filter models with context window at least this many tokens
+      --min-context, --ctx         filter models with context window at least this many tokens
                                                                                             [number]
   -o, --output                     write models list to output file path                    [string]
       --verbose                    use more verbose model output (includes metadata like costs)
@@ -346,16 +363,16 @@ Options:
       --print-logs    print logs to stderr                                                 [boolean]
       --log-level     log level                 [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
       --pure          run without external plugins                                         [boolean]
-      --days          show stats for the last N days (default: all time)                    [number]
+  -d, --days          show stats for the last N days (default: all time)                    [number]
       --tools         number of tools to show (default: all)                                [number]
       --models        show model statistics (default: hidden). Pass a number to show top N,
                       otherwise shows all
-      --project       filter by project (default: all projects, empty string: current project)
+  -p, --project       filter by project (default: all projects, empty string: current project)
                                                                                             [string]
       --provider      filter by provider ID (e.g. ollama-cloud, deepseek)                   [string]
-      --model         filter by model ID or provider/model (e.g. deepseek-v4.1-flash,
+  -m, --model         filter by model ID or provider/model (e.g. deepseek-v4.1-flash,
                       kimi-k2.7-code)                                                       [string]
-      --budget        budget limit in USD to compare spend against (e.g. 10.00)             [number]
+  -b, --budget        budget limit in USD to compare spend against (e.g. 10.00)             [number]
       --budget-check  exit with code 2 if total spend exceeds budget limit                 [boolean]
   -o, --output        write statistics to output file path                                  [string]
       --json          output as JSON                                                       [boolean]"
@@ -376,7 +393,7 @@ Options:
       --log-level       log level               [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
       --pure            run without external plugins                                       [boolean]
   -o, --output, --file  write export JSON to file path                                      [string]
-      --sanitize        redact sensitive transcript and file data                          [boolean]
+  -s, --sanitize        redact sensitive transcript and file data                          [boolean]
       --json            output summary as JSON when exporting to file                      [boolean]"
 `;
 
@@ -386,7 +403,7 @@ exports[`opencode CLI help-text snapshots every documented command emits stable 
 import session data from JSON file
 
 Positionals:
-  file  path to JSON file                                                        [string] [required]
+  file  path to a JSON file                                                      [string] [required]
 
 Options:
   -h, --help        show help                                                              [boolean]
@@ -394,7 +411,7 @@ Options:
       --print-logs  print logs to stderr                                                   [boolean]
       --log-level   log level                   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
       --pure        run without external plugins                                           [boolean]
-      --title       override title of imported session                                      [string]
+  -t, --title       override title of imported session                                      [string]
   -o, --output      write import result to output file path                                 [string]
       --json        output as JSON                                                         [boolean]"
 `;
@@ -429,7 +446,11 @@ Options:
   -v, --version     show version number                                                    [boolean]
       --print-logs  print logs to stderr                                                   [boolean]
       --log-level   log level                   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
-      --pure        run without external plugins                                           [boolean]"
+      --pure        run without external plugins                                           [boolean]
+  -b, --branch      custom local branch name (defaults to pr/<number>)                      [string]
+      --no-run      checkout PR branch without launching lmplayer         [boolean] [default: false]
+  -o, --output      write PR checkout details to file path                                  [string]
+      --json        output as JSON                                                         [boolean]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode session --help 1`] = `
@@ -461,7 +482,7 @@ Commands:
   lmplayer session todo <sessionID>                   list todo tasks for a session
   lmplayer session diff <sessionID>                   show file diffs for a session
   lmplayer session export [sessionID]                 export session data as JSON
-  lmplayer session import <file>                      import session data from JSON file or URL
+  lmplayer session import <file>                      import session data from JSON file
   lmplayer session memory <sessionID>                 view or update durable memory for a session
                                                                                     [aliases: brain]
 
@@ -516,7 +537,9 @@ Options:
       --print-logs  print logs to stderr                                                   [boolean]
       --log-level   log level                   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
       --pure        run without external plugins                                           [boolean]
-      --format      Output format                 [string] [choices: "json", "tsv"] [default: "tsv"]"
+      --format      Output format                 [string] [choices: "json", "tsv"] [default: "tsv"]
+      --json        output results as JSON (equivalent to --format json)                   [boolean]
+  -o, --output      write query results to output file path                                 [string]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode mcp list --help 1`] = `
@@ -564,20 +587,20 @@ Positionals:
   name  name of the MCP server                                                              [string]
 
 Options:
-  -h, --help        show help                                                              [boolean]
-  -v, --version     show version number                                                    [boolean]
-      --print-logs  print logs to stderr                                                   [boolean]
-      --log-level   log level                   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
-      --pure        run without external plugins                                           [boolean]
-      --url         URL for a remote MCP server                                             [string]
-      --env         environment variable for a local MCP server (KEY=VALUE)                  [array]
-      --header      HTTP header for a remote MCP server (KEY=VALUE)                          [array]
-      --scope       configuration target scope (project or global)
+  -h, --help               show help                                                       [boolean]
+  -v, --version            show version number                                             [boolean]
+      --print-logs         print logs to stderr                                            [boolean]
+      --log-level          log level            [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
+      --pure               run without external plugins                                    [boolean]
+      --url                URL for a remote MCP server                                      [string]
+      --env, --envs        environment variable for a local MCP server (KEY=VALUE)           [array]
+  -H, --header, --headers  HTTP header for a remote MCP server (KEY=VALUE)                   [array]
+      --scope              configuration target scope (project or global)
                                                              [string] [choices: "project", "global"]
-  -g, --global      add to global config (equivalent to --scope global)                    [boolean]
-  -p, --project     add to project config (equivalent to --scope project)                  [boolean]
-      --json        output JSON                                                            [boolean]
-  -o, --output      write MCP server add result to output file path                         [string]"
+  -g, --global             add to global config (equivalent to --scope global)             [boolean]
+  -p, --project            add to project config (equivalent to --scope project)           [boolean]
+      --json               output JSON                                                     [boolean]
+  -o, --output             write MCP server add result to output file path                  [string]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode mcp auth --help 1`] = `
@@ -596,7 +619,9 @@ Options:
   -v, --version     show version number                                                    [boolean]
       --print-logs  print logs to stderr                                                   [boolean]
       --log-level   log level                   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
-      --pure        run without external plugins                                           [boolean]"
+      --pure        run without external plugins                                           [boolean]
+  -o, --output      write auth result to output file path                                   [string]
+      --json        output auth result as JSON                                             [boolean]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode mcp logout --help 1`] = `
@@ -651,7 +676,9 @@ Options:
       --pure            run without external plugins                                       [boolean]
   -p, --provider        provider id or name to log in to (skips provider selection)         [string]
   -m, --method          login method label (skips method selection)                         [string]
-  -k, --key, --api-key  API key (non-interactive; use '-' to read from stdin)               [string]"
+  -k, --key, --api-key  API key (non-interactive; use '-' to read from stdin)               [string]
+  -o, --output          write login result to output file path                              [string]
+      --json            output as JSON                                    [boolean] [default: false]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode providers logout --help 1`] = `
@@ -660,7 +687,7 @@ exports[`opencode CLI help-text snapshots every documented command emits stable 
 log out from a configured provider
 
 Positionals:
-  provider  provider id or name to log out from                                             [string]
+  provider, p  provider id or name to log out from                                          [string]
 
 Options:
   -h, --help        show help                                                              [boolean]
@@ -679,26 +706,26 @@ exports[`opencode CLI help-text snapshots every documented command emits stable 
 create a new agent
 
 Options:
-  -h, --help                        show help                                              [boolean]
-  -v, --version                     show version number                                    [boolean]
-      --print-logs                  print logs to stderr                                   [boolean]
-      --log-level                   log level   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
-      --pure                        run without external plugins                           [boolean]
-      --name                        agent identifier / file name                            [string]
-      --prompt                      system prompt content (bypasses LLM generation)         [string]
-      --prompt-file, --prompt_file  path to file containing system prompt content (bypasses LLM
-                                    generation)                                             [string]
-      --path                        directory path to generate the agent file               [string]
-      --description                 what the agent should do                                [string]
-      --mode                        agent mode      [string] [choices: "all", "primary", "subagent"]
-      --permissions, --tools        comma-separated list of permissions to allow (default: all).
-                                    Available: "bash, read, edit, glob, grep, webfetch, task,
-                                    todowrite, websearch, lsp, skill"                       [string]
-      --provision                   comma-separated list of tools to provision (profile tool
-                                    allowlist)                                              [string]
-  -m, --model                       model to use in the format of provider/model            [string]
-      --json                        output JSON                                            [boolean]
-  -o, --output                      write creation result to output file path               [string]"
+  -h, --help                           show help                                           [boolean]
+  -v, --version                        show version number                                 [boolean]
+      --print-logs                     print logs to stderr                                [boolean]
+      --log-level                      log level[string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
+      --pure                           run without external plugins                        [boolean]
+  -n, --name                           agent identifier / file name                         [string]
+  -p, --prompt                         system prompt content (bypasses LLM generation)      [string]
+      --prompt-file, --prompt_file     path to file containing system prompt content (bypasses LLM
+                                       generation)                                          [string]
+      --path                           directory path to generate the agent file            [string]
+  -d, --description                    what the agent should do                             [string]
+      --mode                           agent mode   [string] [choices: "all", "primary", "subagent"]
+      --permissions, --tools, --perms  comma-separated list of permissions to allow (default: all).
+                                       Available: "bash, read, edit, glob, grep, webfetch, task,
+                                       todowrite, websearch, lsp, skill"                    [string]
+      --provision                      comma-separated list of tools to provision (profile tool
+                                       allowlist)                                           [string]
+  -m, --model                          model to use in the format of provider/model         [string]
+      --json                           output JSON                                         [boolean]
+  -o, --output                         write creation result to output file path            [string]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode agent list --help 1`] = `
@@ -754,7 +781,8 @@ Options:
   -a, --all                 show sessions across all projects (global)                     [boolean]
   -q, --search              filter sessions by title                                        [string]
   -o, --output              write sessions list to output file path                         [string]
-      --format              output format              [choices: "table", "json"] [default: "table"]"
+      --format              output format              [choices: "table", "json"] [default: "table"]
+      --json                output as JSON (shortcut for --format json)                    [boolean]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode session delete --help 1`] = `
@@ -870,7 +898,7 @@ Options:
   -r, --reasoning                  filter models supporting reasoning effort / thinking    [boolean]
       --toolcall, --tools          filter models supporting tool calling                   [boolean]
       --attachment, --attachments  filter models supporting image and file attachments     [boolean]
-      --min-context                filter models with context window at least this many tokens
+      --min-context, --ctx         filter models with context window at least this many tokens
                                                                                             [number]
   -o, --output                     write models list to output file path                    [string]
       --verbose                    use more verbose model output (includes metadata like costs)
@@ -890,7 +918,15 @@ Options:
   -v, --version     show version number                                                    [boolean]
       --print-logs  print logs to stderr                                                   [boolean]
       --log-level   log level                   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
-      --pure        run without external plugins                                           [boolean]"
+      --pure        run without external plugins                                           [boolean]
+  -p, --provider    model provider (e.g. anthropic, openai, amazon-bedrock)                 [string]
+  -m, --model       model ID (e.g. claude-sonnet-4-0, gpt-5.4)                              [string]
+  -o, --output      write workflow YAML or install result to file path                      [string]
+      --dry-run     preview workflow generation without modifying filesystem
+                                                                          [boolean] [default: false]
+      --skip-app    skip GitHub app installation and polling              [boolean] [default: false]
+  -f, --force       overwrite existing workflow file if it exists         [boolean] [default: false]
+      --json        output as JSON                                        [boolean] [default: false]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode github run --help 1`] = `
@@ -904,8 +940,10 @@ Options:
       --print-logs  print logs to stderr                                                   [boolean]
       --log-level   log level                   [string] [choices: "DEBUG", "INFO", "WARN", "ERROR"]
       --pure        run without external plugins                                           [boolean]
-      --event       GitHub mock event to run the agent for                                  [string]
-      --token       GitHub personal access token (github_pat_********)                      [string]"
+  -e, --event       GitHub mock event to run the agent for                                  [string]
+  -t, --token       GitHub personal access token (github_pat_********)                      [string]
+  -o, --output      write run summary to output file path                                   [string]
+      --json        output as JSON                                        [boolean] [default: false]"
 `;
 
 exports[`opencode CLI help-text snapshots every documented command emits stable help text: opencode db path --help 1`] = `

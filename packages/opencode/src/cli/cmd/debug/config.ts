@@ -2,6 +2,7 @@ import { EOL } from "os"
 import { Effect } from "effect"
 import path from "node:path"
 import { effectCmd } from "../../effect-cmd"
+import { redactConfig } from "./redact"
 import { UI } from "@/cli/ui"
 
 export const ConfigCommand = effectCmd({
@@ -23,7 +24,7 @@ export const ConfigCommand = effectCmd({
     const output = args.output ?? args.o
     const { Config } = yield* Effect.promise(() => import("@/config/config"))
     const config = yield* Config.Service.use((cfg) => cfg.get())
-    const json = JSON.stringify(config, null, 2) + EOL
+    const json = JSON.stringify(redactConfig(config), null, 2) + EOL
     if (output) {
       const resolved = path.resolve(output)
       yield* Effect.promise(async () => {
