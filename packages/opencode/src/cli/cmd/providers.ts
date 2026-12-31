@@ -1,6 +1,7 @@
 import type { Argv } from "yargs"
 import { Auth } from "../../auth"
 import { cmd } from "./cmd"
+import { redactConfig } from "./debug/redact"
 import { CliError, effectCmd, fail } from "../effect-cmd"
 import { UI } from "../ui"
 import * as Prompt from "../effect/prompt"
@@ -596,6 +597,8 @@ export const providersShow = Effect.fn("Cli.providers.show")(function* (args: {
             ? "local"
             : "none"
 
+  const displayConfig = redactConfig(providerConfig ?? {})
+
   if (isJson) {
     const out = {
       id: providerID,
@@ -605,7 +608,7 @@ export const providersShow = Effect.fn("Cli.providers.show")(function* (args: {
       credentials: cred ? { type: cred.type, path: displayPath } : null,
       environment: activeEnv,
       status,
-      config: providerConfig ?? {},
+      config: displayConfig,
       models_count: models.length,
       models,
     }
@@ -637,7 +640,7 @@ export const providersShow = Effect.fn("Cli.providers.show")(function* (args: {
       lines.push(`Environment: (none - supported: ${catalogEntry.env.join(", ")})`)
     }
     if (providerConfig && Object.keys(providerConfig).length > 0) {
-      lines.push(`Config options: ${JSON.stringify(providerConfig)}`)
+      lines.push(`Config options: ${JSON.stringify(displayConfig)}`)
     }
     lines.push(`Models (${models.length}):`)
     if (models.length === 0) {
@@ -678,7 +681,7 @@ export const providersShow = Effect.fn("Cli.providers.show")(function* (args: {
     yield* Prompt.log.info(`Environment: (none - supported: ${catalogEntry.env.join(", ")})`)
   }
   if (providerConfig && Object.keys(providerConfig).length > 0) {
-    yield* Prompt.log.info(`Config options: ${JSON.stringify(providerConfig)}`)
+    yield* Prompt.log.info(`Config options: ${JSON.stringify(displayConfig)}`)
   }
   yield* Prompt.log.info(`Models (${models.length}):`)
   if (models.length === 0) {
