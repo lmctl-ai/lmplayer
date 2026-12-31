@@ -3,6 +3,9 @@ name: Build and release lmplayer
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/workflows/lmctl-ci.yml'
+      - '.github/workflows/lmplayer-publish.yml'
   workflow_dispatch:
     inputs:
       dry_run:
