@@ -6,6 +6,8 @@ export type Runtime = {
   InstanceRef: (typeof import("../../../src/effect/instance-ref"))["InstanceRef"]
   InstanceStore: (typeof import("../../../src/project/instance-store"))["InstanceStore"]
   Session: (typeof import("../../../src/session/session"))["Session"]
+  SessionJobRuntime: (typeof import("../../../src/session/job-runtime"))["SessionJobRuntime"]
+  SessionJobStore: typeof import("../../../src/session/job-store")
   Todo: (typeof import("../../../src/session/todo"))["Todo"]
   Worktree: (typeof import("../../../src/worktree"))["Worktree"]
   Project: (typeof import("../../../src/project/project"))["Project"]
@@ -40,6 +42,8 @@ export function runtime() {
       InstanceRef: instanceRef.InstanceRef,
       InstanceStore: instanceStore.InstanceStore,
       Session: session.Session,
+      SessionJobRuntime: (await import("../../../src/session/job-runtime")).SessionJobRuntime,
+      SessionJobStore: await import("../../../src/session/job-store"),
       Todo: todo.Todo,
       Worktree: worktree.Worktree,
       Project: project.Project,

@@ -18,6 +18,7 @@
  * - `.mutating()` tells the runner to reset isolated state after destructive routes.
  */
 import { Effect } from "effect"
+import { SessionID } from "../../../src/session/schema"
 import { OpenApi } from "effect/unstable/httpapi"
 import { TestLLMServer } from "../../lib/llm-server"
 import path from "path"
@@ -55,6 +56,31 @@ function locationData(validate: (value: any) => void) {
     object(body.location.project)
     validate(body.data)
   }
+}
+
+function jobScenarios(): Scenario[] {
+  const base = "/session/{sessionID}/job"
+  return [
+    ["GET", base, "session.jobs"],
+    ["GET", base + "/{jobID}", "session.job"],
+    ["GET", base + "/{jobID}/output", "session.jobOutput"],
+    ["POST", base + "/{jobID}/stop", "session.jobStop"],
+  ].map(([method, path, name]) => (method === "POST" ? http.protected.post(path, name) : http.protected.get(path, name))
+    .seeded((ctx) => Effect.gen(function* () {
+      const session = yield* ctx.session({ title: "Job route fixture" })
+      return { sessionID: session.id, jobID: yield* ctx.completedJob(session.id) }
+    }))
+    .at((ctx) => ({ path: route(path, ctx.state), headers: ctx.headers() }))
+    .json(200, (body, ctx) => {
+      if (name === "session.jobs") {
+        array(body)
+        check(body.some((item) => isRecord(item) && item.id === ctx.state.jobID), "job should appear in its session")
+        return
+      }
+      object(body)
+      if (name === "session.jobOutput") check(body.untrustedOutput === "fixture-output", "job output should match the fixture")
+      else check(body.id === ctx.state.jobID && body.status === "completed", "should return the completed job")
+    }))
 }
 
 const scenarios: Scenario[] = [
@@ -1380,6 +1406,38 @@ const scenarios: Scenario[] = [
       }),
     ),
   http.protected
+    .get("/session/{sessionID}/export", "session.export")
+    .seeded((ctx) => Effect.gen(function* () {
+      const session = yield* ctx.session({ title: "Export source" })
+      yield* ctx.message(session.id, { text: "exported tail" })
+      return session
+    }))
+    .at((ctx) => ({ path: route("/session/{sessionID}/export", { sessionID: ctx.state.id }) + "?tail=1", headers: ctx.headers() }))
+    .json(200, (body, ctx) => {
+      object(body)
+      object(body.session)
+      check(body.session.id === ctx.state.id, "export should return the selected session")
+      check(body.tailCount === 1 && JSON.stringify(body.tail).includes("exported tail"), "export should contain the requested tail")
+    }),
+  http.protected
+    .post("/session/import", "session.import")
+    .mutating()
+    .seeded(() => Effect.sync(() => SessionID.descending()))
+    .at((ctx) => ({
+      path: "/session/import",
+      headers: ctx.headers(),
+      body: {
+        session: { id: ctx.state, agent: null, model: null, directory: ctx.directory, title: "Imported session" },
+        durableMemory: null, tail: [], exportedAt: Date.now(), tailCount: 0,
+      },
+    }))
+    .jsonEffect(200, (body, ctx) => Effect.gen(function* () {
+      object(body)
+      check(body.sessionID === ctx.state && body.imported === true && body.existed === false, "import should adopt a new session")
+      check((yield* ctx.sessionGet(ctx.state))?.title === "Imported session", "imported metadata should be persisted")
+    })),
+  ...jobScenarios(),
+  http.protected
     .post("/session/{sessionID}/fork", "session.fork")
     .mutating()
     .seeded((ctx) => ctx.session({ title: "Fork source" }))
@@ -1727,6 +1785,13 @@ const scenarios: Scenario[] = [
       },
       "status",
     ),
+  http.protected
+    .post("/shutdown", "global.shutdown")
+    .global()
+    .json(200, (body) => {
+      object(body)
+      check(body.draining === true, "shutdown should acknowledge draining")
+    }),
   http.protected
     .post("/global/upgrade", "global.upgrade")
     .global()

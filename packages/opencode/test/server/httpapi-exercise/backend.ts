@@ -1,3 +1,7 @@
+import "./environment"
+import { mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import path from "node:path"
 import { ConfigProvider, Effect, Layer } from "effect"
 import { HttpRouter } from "effect/unstable/http"
 import { parse } from "./assertions"
@@ -12,21 +16,16 @@ type CallOptions = {
 }
 
 export function call(scenario: ActiveScenario, ctx: SeededContext<unknown>, options: CallOptions = {}) {
-  return Effect.promise(async () =>
-    capture(await app(await runtime(), options).request(toRequest(scenario, ctx)), scenario.capture),
-  )
+  return Effect.promise((signal) => perform(scenario, toRequest(scenario, ctx), options, signal))
 }
 
 export function callAuthProbe(scenario: ActiveScenario, credentials: "missing" | "valid" = "missing") {
   return Effect.promise(async () => {
     const controller = new AbortController()
     return Promise.race([
-      Promise.resolve(
-        app(await runtime(), { auth: { password: "secret" } }).request(
-          toAuthProbeRequest(scenario, credentials, controller.signal),
-        ),
-      ).then((response) => capture(response, scenario.capture)),
-      Bun.sleep(1_000).then(() => {
+      perform(scenario, toAuthProbeRequest(scenario, credentials, controller.signal),
+        { auth: { password: "secret" } }, controller.signal),
+      Bun.sleep(scenario.path === "/shutdown" ? 15_000 : 1_000).then(() => {
         controller.abort("auth probe timed out")
         return {
           status: 0,
@@ -38,6 +37,36 @@ export function callAuthProbe(scenario: ActiveScenario, credentials: "missing" |
       }),
     ])
   })
+}
+
+const responseMarker = "httpapi-shutdown-response:"
+
+async function perform(scenario: ActiveScenario, request: Request, options: CallOptions, signal: AbortSignal): Promise<CallResult> {
+  if (scenario.path !== "/shutdown") return capture(await app(await runtime(), options).request(request), scenario.capture)
+
+  // The real shutdown handler exits its process. Isolate both the auth probes and the normal request.
+  const directory = await mkdtemp(path.join(tmpdir(), "httpapi-shutdown-"))
+  try {
+    const child = Bun.spawn([process.execPath, import.meta.path], {
+      env: {
+        ...process.env,
+        OPENCODE_HTTPAPI_EXERCISE_GLOBAL: directory,
+        OPENCODE_HTTPAPI_EXERCISE_DB: path.join(directory, "state.db"),
+      },
+      stdin: new Blob([JSON.stringify({ options, headers: [...request.headers] })]),
+      stdout: "pipe",
+      stderr: "pipe",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+    })
+    const [out, err, code] = await Promise.all([
+      new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited,
+    ])
+    const line = out.split("\n").find((value) => value.startsWith(responseMarker))
+    if (code !== 0 || !line) throw new Error(`shutdown fixture exited ${code}: ${err || out}`)
+    return JSON.parse(line.slice(responseMarker.length))
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 }
 
 type CachedApp = BackendApp & { readonly dispose: () => Promise<void> }
@@ -141,4 +170,11 @@ async function captureStream(response: Response) {
   await reader.cancel().catch(() => undefined)
   if (winner.result.done) return ""
   return new TextDecoder().decode(winner.result.value)
+}
+
+if (import.meta.main) {
+  const { options, headers } = await Bun.stdin.json()
+  const response = await app(await runtime(), options).request("http://localhost/shutdown", { method: "POST", headers })
+  console.log(responseMarker + JSON.stringify(await capture(response, "full")))
+  if (response.status !== 200) await disposeApps()
 }
