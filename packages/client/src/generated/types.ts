@@ -145,6 +145,7 @@ export type AgentsListOutput = {
       readonly resource: string
       readonly effect: "allow" | "deny" | "ask"
     }>
+    readonly provision?: ReadonlyArray<string>
   }>
 }
 

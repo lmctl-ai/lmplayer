@@ -1,7 +1,7 @@
 import { Flag } from "@opencode-ai/core/flag/flag"
 import { ConfigV1 } from "@opencode-ai/core/v1/config/config"
 import { SessionV1 } from "@opencode-ai/core/v1/session"
-import { Cause, Duration, Effect, Layer, Scope } from "effect"
+import { Cause, Duration, Effect, Layer, Schedule, Scope } from "effect"
 import { TestLLMServer } from "../../lib/llm-server"
 
 import { MessageID, PartID } from "../../../src/session/schema"
@@ -133,6 +133,29 @@ function withContext<A, E>(
             }).pipe(Effect.asVoid),
           session: (input) =>
             run(modules.Session.Service.use((svc) => svc.create({ title: input?.title, parentID: input?.parentID }))),
+          completedJob: (sessionID) =>
+            run(Effect.gen(function* () {
+              const jobs = yield* modules.SessionJobRuntime.Service
+              const store = yield* modules.SessionJobStore.Service
+              const { job } = yield* jobs.submit({
+                sessionID,
+                assistantMessageID: "msg_httpapi_job",
+                toolCallID: "call-httpapi-job",
+                command: "printf fixture-output",
+                cwd: directory(),
+                shell: "/bin/sh",
+                timeout: 5000,
+                env: process.env,
+              })
+              const row = yield* store.get(sessionID, job.id).pipe(
+                Effect.repeat({
+                  schedule: Schedule.spaced("25 millis").pipe(Schedule.both(Schedule.recurs(240))),
+                  until: (row) => row.time_completed !== null,
+                }),
+              )
+              if (row.status !== "completed") throw new Error(`fixture job status: ${row.status}`)
+              return job.id
+            }).pipe(Effect.orDie)),
           sessionGet: (sessionID) =>
             run(modules.Session.Service.use((svc) => svc.get(sessionID))).pipe(
               Effect.catchCause(() => Effect.succeed(undefined)),
